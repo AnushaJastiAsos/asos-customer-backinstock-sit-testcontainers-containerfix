@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{4DD40A5C-EF7F-465C-8238-E52E0546CB50}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Asos.Customer.BackInStock.Sit.Testcontainers", "src\Asos.Customer.BackInStock.Sit.Testcontainers.csproj", "{05BF9431-0F64-4D55-9F12-370FCC370730}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{05BF9431-0F64-4D55-9F12-370FCC370730}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{05BF9431-0F64-4D55-9F12-370FCC370730}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{05BF9431-0F64-4D55-9F12-370FCC370730}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{05BF9431-0F64-4D55-9F12-370FCC370730}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5E3DBC84-CCBD-4A34-8B59-81222DDC887F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E3DBC84-CCBD-4A34-8B59-81222DDC887F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E3DBC84-CCBD-4A34-8B59-81222DDC887F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E3DBC84-CCBD-4A34-8B59-81222DDC887F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{05BF9431-0F64-4D55-9F12-370FCC370730} = {4DD40A5C-EF7F-465C-8238-E52E0546CB50}
+	EndGlobalSection
+EndGlobal

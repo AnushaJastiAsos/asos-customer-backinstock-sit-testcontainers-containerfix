@@ -1,0 +1,99 @@
+# BackInStock SIT - Testcontainers Pipeline
+# This pipeline runs containerized system integration tests for the Back in Stock service.
+# Prerequisites:
+# - Pre-built API image published to ACR (as-np-cco-acr-rg)
+# - Pipeline variable BIS_API_IMAGE set to the ACR image path
+# - Service connection configured for ACR access
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - name: DOTNET_SKIP_FIRST_TIME_EXPERIENCE
+    value: 'true'
+  - name: DOTNET_CLI_TELEMETRY_OPTOUT
+    value: 'true'
+
+steps:
+- checkout: self
+  displayName: 'Checkout SIT Repository'
+  clean: true
+
+- task: UseDotNet@2
+  displayName: 'Install .NET SDK'
+  inputs:
+    packageType: 'sdk'
+    useGlobalJson: true
+    workingDirectory: '$(Build.SourcesDirectory)'
+
+- script: |
+    docker info
+    docker version
+  displayName: 'Verify Docker Environment'
+
+# Optional: Login to ACR if using private registry
+# Uncomment and configure when using Azure Container Registry
+# - task: Docker@2
+#   displayName: 'Login to ACR'
+#   inputs:
+#     command: login
+#     containerRegistry: '<your-acr-service-connection>'
+
+- script: |
+    dotnet --info
+    dotnet restore
+  displayName: 'Restore NuGet Packages'
+  workingDirectory: '$(Build.SourcesDirectory)'
+
+- script: |
+    dotnet build --configuration Release --no-restore
+  displayName: 'Build Test Project'
+  workingDirectory: '$(Build.SourcesDirectory)'
+
+- script: |
+    dotnet test \
+      --configuration Release \
+      --no-build \
+      --logger "trx;LogFileName=test-results.trx" \
+      --logger "console;verbosity=detailed" \
+      --results-directory "$(Build.ArtifactStagingDirectory)/TestResults"
+  displayName: 'Run SIT Tests'
+  workingDirectory: '$(Build.SourcesDirectory)'
+  env:
+    USE_PREBUILT_IMAGE: "true"
+    BIS_API_IMAGE: "$(BIS_API_IMAGE)"
+    BIS_SIT_VERBOSE: "true"
+    BIS_SIT_DEFAULT_TIMEOUT: "60"
+  continueOnError: true
+
+- task: PublishTestResults@2
+  displayName: 'Publish Test Results'
+  condition: always()
+  inputs:
+    testResultsFormat: 'VSTest'
+    testResultsFiles: '**/*.trx'
+    searchFolder: '$(Build.ArtifactStagingDirectory)/TestResults'
+    mergeTestResults: true
+    failTaskOnFailedTests: true
+    testRunTitle: 'BackInStock SIT Tests'
+    publishRunAttachments: true
+
+- script: |
+    docker ps -a
+    docker images
+  displayName: 'Show Docker State (Debug)'
+  condition: always()
+
+- script: |
+    docker container prune -f
+    docker image prune -f
+  displayName: 'Cleanup Docker Resources'
+  condition: always()

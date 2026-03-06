@@ -1,0 +1,14 @@
+{
+  "Name": "asos-repository",
+  "Instances": [
+    {
+      "Version": "1.0.467",
+      "InitialVersion": "1.0.467",
+      "AppliedUpgrades": [],
+      "Options": {
+        "name": "asos-customer-backinstock-sit-testcontainers",
+        "team": "runprc"
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+# Custom test-friendly build of BackInStock API
+# This Dockerfile builds the API from local source with test configuration
+# Patches Startup.cs to bypass authentication in Test environment
+#
+# Prerequisites: Clone the API repository locally first:
+#   git clone https://github.com/asosteam/asos-mkt-backinstock-api.git ../asos-mkt-backinstock-api
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copy API source from local clone
+# Build context is set to the API repository root, so ./src refers to the API's src folder
+COPY ./src /src
+
+# Patch Startup.cs to skip authentication/authorization in Test environment
+# This allows containerized tests to call API endpoints without real auth tokens
+RUN sed -i 's/app\.UseAuthentication();/if (!env.IsEnvironment("Test")) { app.UseAuthentication(); }/' \
+    /src/Asos.Customer.BackInStock.Api/Startup.cs && \
+    sed -i 's/app\.UseAuthorization();/if (!env.IsEnvironment("Test")) { app.UseAuthorization(); }/' \
+    /src/Asos.Customer.BackInStock.Api/Startup.cs
+
+# Create appsettings.Test.json
+RUN echo '{ \
+  "DocumentDb_EndpointUri": "https://localhost:8081", \
+  "DocumentDb_AuthorizationKey": "placeholder", \
+  "DocumentDb_Id": "BackinstockStore", \
+  "DocumentDb_ConnectionMode": "Gateway", \
+  "ServiceBus_PublisherPrimaryConnectionString": "placeholder", \
+  "ServiceBus_PublisherSecondaryConnectionString": "placeholder", \
+  "AnonymousIdHmacSecretKey": "test-secret-key-for-containerized-tests", \
+  "Logging": { \
+    "LogLevel": { \
+      "Default": "Information", \
+      "Microsoft.AspNetCore": "Warning" \
+    } \
+  } \
+}' > /src/Asos.Customer.BackInStock.Api/appsettings.Test.json
+
+# Restore and build (ignore restore failures - may need private NuGet feeds)
+WORKDIR /src/Asos.Customer.BackInStock.Api
+RUN dotnet restore --ignore-failed-sources || true
+RUN dotnet build -c Release -o /app/build --no-restore || \
+    dotnet build -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish -c Release -o /app/publish --no-restore || \
+    dotnet publish -c Release -o /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+ENV ASPNETCORE_URLS="http://+:8080"
+ENV ASPNETCORE_ENVIRONMENT="Test"
+
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "Asos.Customer.BackInStock.Api.dll"]
